@@ -1,0 +1,1365 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+// swift-module-flags: -target arm64-apple-macos15.0 -enable-objc-interop -language-mode 6 -O -enable-experimental-feature DebugDescriptionMacro -module-name KeychainDB -package-name swift_keychain_tools
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4
+import CommonCrypto
+import CryptoKit
+import Darwin
+import Dependencies
+import Foundation
+import Swift
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public enum EntryKind : Swift::Sendable, Swift::Hashable {
+  case owner
+  case authorization
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::EntryKind, _ b: KeychainDB::EntryKind) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum Authorization : Swift::Sendable, Swift::Hashable {
+  case tag35
+  case itemAccess
+  case tags([Swift::UInt32])
+  public init(tags: [Swift::UInt32])
+  public var tags: [Swift::UInt32] {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::Authorization, _ b: KeychainDB::Authorization) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TrustedApplication : Swift::Sendable, Swift::Hashable {
+  public let path: Swift::String
+  public let legacyHash: Foundation::Data
+  public let requirement: Foundation::Data
+  public init(path: Swift::String, legacyHash: Foundation::Data = Data(repeating: 0, count: 20), requirement: Foundation::Data)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::TrustedApplication, _ b: KeychainDB::TrustedApplication) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum ApplicationAccess : Swift::Sendable, Swift::Hashable {
+  case allowAny
+  case prompt
+  case trustedApplications([KeychainDB::TrustedApplication])
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::ApplicationAccess, _ b: KeychainDB::ApplicationAccess) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum ACLSubject : Swift::Sendable, Swift::Hashable {
+  case any
+  case trustedApplications([KeychainDB::TrustedApplication])
+  case unknown([Swift::UInt32])
+  public var trustedPaths: [Swift::String] {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::ACLSubject, _ b: KeychainDB::ACLSubject) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct ACLEntry : Swift::Sendable, Swift::Hashable {
+  public let kind: KeychainDB::EntryKind
+  public let subject: KeychainDB::ACLSubject?
+  public let name: Swift::String
+  public let authorization: KeychainDB::Authorization?
+  public let authorizationPrefix: [Swift::UInt32]
+  public init(kind: KeychainDB::EntryKind, subject: KeychainDB::ACLSubject?, name: Swift::String, authorization: KeychainDB::Authorization?, authorizationPrefix: [Swift::UInt32] = [0, 0])
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::ACLEntry, _ b: KeychainDB::ACLEntry) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct ACLBlob : Swift::Sendable, Swift::Hashable {
+  public let owner: KeychainDB::ACLEntry
+  public let entries: [KeychainDB::ACLEntry]
+  public init(owner: KeychainDB::ACLEntry, entries: [KeychainDB::ACLEntry])
+  public static func forItem(named name: Swift::String) -> KeychainDB::ACLBlob
+  public static func forItem(named name: Swift::String, trusting applications: [KeychainDB::TrustedApplication]) -> KeychainDB::ACLBlob
+  public static func forItemPrompting(named name: Swift::String) -> KeychainDB::ACLBlob
+  public static func forItem(named name: Swift::String, access: KeychainDB::ApplicationAccess) -> KeychainDB::ACLBlob
+  public static func forItem(named name: Swift::String, subject: KeychainDB::ACLSubject) -> KeychainDB::ACLBlob
+  public var encodedLength: Swift::Int {
+    get
+  }
+  public var itemName: Swift::String? {
+    get
+  }
+  public var trustedPaths: [Swift::String] {
+    get
+  }
+  public var trustedApplications: [KeychainDB::TrustedApplication]? {
+    get
+  }
+  public var applicationAccess: KeychainDB::ApplicationAccess? {
+    get
+  }
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::ACLBlob
+  public func toData() -> Foundation::Data
+  public static func itemPublicACL(itemName: Swift::String) -> Foundation::Data
+  public static func databasePublicACL() -> Foundation::Data
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::ACLBlob, _ b: KeychainDB::ACLBlob) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum AccessMode : Swift::String, Swift::Sendable, Swift::Hashable, Swift::Codable {
+  case extended
+  case native
+  case hybrid
+  public var enforcesDirect: Swift::Bool {
+    get
+  }
+  public var projectsNative: Swift::Bool {
+    get
+  }
+  @inlinable public init?(rawValue: Swift::String)
+  public typealias RawValue = Swift::String
+  public var rawValue: Swift::String {
+    @inlinable get
+  }
+}
+public enum AccessDefault : Swift::String, Swift::Sendable, Swift::Hashable, Swift::Codable {
+  case allow
+  case prompt
+  case deny
+  @inlinable public init?(rawValue: Swift::String)
+  public typealias RawValue = Swift::String
+  public var rawValue: Swift::String {
+    @inlinable get
+  }
+}
+public enum AccessDecision : Swift::Sendable, Swift::Hashable {
+  case allow
+  case prompt
+  case deny
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::AccessDecision, _ b: KeychainDB::AccessDecision) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct AccessPolicy : Swift::Sendable, Swift::Hashable {
+  public var mode: KeychainDB::AccessMode
+  public var defaultAction: KeychainDB::AccessDefault
+  public var trustedApplications: [KeychainDB::TrustedApplication]
+  public init(mode: KeychainDB::AccessMode = .extended, defaultAction: KeychainDB::AccessDefault = .prompt, trustedApplications: [KeychainDB::TrustedApplication] = [])
+  public var directDecision: KeychainDB::AccessDecision {
+    get
+  }
+  public var nativeApplicationAccess: KeychainDB::ApplicationAccess {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AccessPolicy, _ b: KeychainDB::AccessPolicy) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum AppleSchema {
+  public struct RelationRow : Swift::Sendable, Swift::Equatable {
+    public let relationID: Swift::UInt32
+    public let name: Foundation::Data?
+    public init(relationID: Swift::UInt32, name: Foundation::Data?)
+    @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AppleSchema.KeychainDB::RelationRow, _ b: KeychainDB::AppleSchema.KeychainDB::RelationRow) -> Swift::Bool
+  }
+  public struct AttributeRow : Swift::Sendable, Swift::Equatable {
+    public let relationID: Swift::UInt32
+    public let attributeID: Swift::UInt32
+    public let nameFormat: Swift::UInt32
+    public let name: Foundation::Data?
+    public let nameID: Foundation::Data?
+    public let format: Swift::UInt32
+    public init(relationID: Swift::UInt32, attributeID: Swift::UInt32, nameFormat: Swift::UInt32, name: Foundation::Data?, nameID: Foundation::Data?, format: Swift::UInt32)
+    @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AppleSchema.KeychainDB::AttributeRow, _ b: KeychainDB::AppleSchema.KeychainDB::AttributeRow) -> Swift::Bool
+  }
+  public struct IndexRow : Swift::Sendable, Swift::Equatable {
+    public let relationID: Swift::UInt32
+    public let indexID: Swift::UInt32
+    public let attributeID: Swift::UInt32
+    public let indexType: Swift::UInt32
+    public let indexedDataLocation: Swift::UInt32
+    public init(relationID: Swift::UInt32, indexID: Swift::UInt32, attributeID: Swift::UInt32, indexType: Swift::UInt32, indexedDataLocation: Swift::UInt32)
+    @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AppleSchema.KeychainDB::IndexRow, _ b: KeychainDB::AppleSchema.KeychainDB::IndexRow) -> Swift::Bool
+  }
+  public struct TableTemplate : Swift::Sendable, Swift::Equatable {
+    public let relationID: Swift::UInt32
+    public let freeList: Swift::UInt32
+    public let indexData: Foundation::Data
+    public init(relationID: Swift::UInt32, freeList: Swift::UInt32, indexData: Foundation::Data)
+    @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AppleSchema.KeychainDB::TableTemplate, _ b: KeychainDB::AppleSchema.KeychainDB::TableTemplate) -> Swift::Bool
+  }
+  public struct OnDemandRelation : Swift::Sendable, Swift::Equatable {
+    public let relation: KeychainDB::AppleSchema.KeychainDB::RelationRow
+    public let attributes: [KeychainDB::AppleSchema.KeychainDB::AttributeRow]
+    public let indexes: [KeychainDB::AppleSchema.KeychainDB::IndexRow]
+    public let freeList: Swift::UInt32
+    public init(relation: KeychainDB::AppleSchema.KeychainDB::RelationRow, attributes: [KeychainDB::AppleSchema.KeychainDB::AttributeRow], indexes: [KeychainDB::AppleSchema.KeychainDB::IndexRow], freeList: Swift::UInt32)
+    @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AppleSchema.KeychainDB::OnDemandRelation, _ b: KeychainDB::AppleSchema.KeychainDB::OnDemandRelation) -> Swift::Bool
+  }
+  @_hasInitialValue public static let recordVersion: Swift::UInt32
+  @_hasInitialValue public static let relations: [KeychainDB::AppleSchema.KeychainDB::RelationRow]
+  @_hasInitialValue public static let attributes: [KeychainDB::AppleSchema.KeychainDB::AttributeRow]
+  @_hasInitialValue public static let indexes: [KeychainDB::AppleSchema.KeychainDB::IndexRow]
+  @_hasInitialValue public static let tables: [KeychainDB::AppleSchema.KeychainDB::TableTemplate]
+  @_hasInitialValue public static let x509CertificateAttributes: [KeychainDB::AppleSchema.KeychainDB::AttributeRow]
+  @_hasInitialValue public static let x509CertificateIndexes: [KeychainDB::AppleSchema.KeychainDB::IndexRow]
+  @_hasInitialValue public static let x509CertificateRelation: KeychainDB::AppleSchema.KeychainDB::OnDemandRelation
+  @_hasInitialValue public static let onDemandRelations: [KeychainDB::AppleSchema.KeychainDB::OnDemandRelation]
+}
+public struct CSSMGuid : Swift::Sendable, Swift::Hashable, Swift::CustomStringConvertible {
+  @_hasInitialValue public static let byteLength: Swift::Int
+  @_hasInitialValue public static let appleCSP: KeychainDB::CSSMGuid
+  public let data1: Swift::UInt32
+  public let data2: Swift::UInt16
+  public let data3: Swift::UInt16
+  public let data4: [Swift::UInt8]
+  public init(data1: Swift::UInt32, data2: Swift::UInt16, data3: Swift::UInt16, data4: [Swift::UInt8])
+  public var description: Swift::String {
+    get
+  }
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::CSSMGuid
+  public func write(to output: inout Foundation::Data)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::CSSMGuid, _ b: KeychainDB::CSSMGuid) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct CSSMDate : Swift::Sendable, Swift::Hashable {
+  @_hasInitialValue public static let byteLength: Swift::Int
+  @_hasInitialValue public static let unset: KeychainDB::CSSMDate
+  public let bytes: [Swift::UInt8]
+  public init(bytes: [Swift::UInt8])
+  public var isUnset: Swift::Bool {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::CSSMDate, _ b: KeychainDB::CSSMDate) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum KeyClass : Swift::Sendable, Swift::Hashable {
+  case `public`
+  case `private`
+  case session
+  case secretPart
+  case other(Swift::UInt32)
+  public init(rawValue: Swift::UInt32)
+  public var rawValue: Swift::UInt32 {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::KeyClass, _ b: KeychainDB::KeyClass) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum KeyBlobType : Swift::Sendable, Swift::Hashable {
+  case raw
+  case reference
+  case wrapped
+  case other(Swift::UInt32)
+  public init(rawValue: Swift::UInt32)
+  public var rawValue: Swift::UInt32 {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::KeyBlobType, _ b: KeychainDB::KeyBlobType) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum CSSMAlgorithm {
+  @_hasInitialValue public static let none: Swift::UInt32
+  @_hasInitialValue public static let tripleDES3Key: Swift::UInt32
+  @_hasInitialValue public static let rsa: Swift::UInt32
+}
+public enum CSSMEncryptMode {
+  @_hasInitialValue public static let none: Swift::UInt32
+  @_hasInitialValue public static let cbcPadIV8: Swift::UInt32
+}
+public enum CSSMKeyAttr {
+  @_hasInitialValue public static let permanent: Swift::UInt32
+  @_hasInitialValue public static let `private`: Swift::UInt32
+  @_hasInitialValue public static let modifiable: Swift::UInt32
+  @_hasInitialValue public static let sensitive: Swift::UInt32
+  @_hasInitialValue public static let extractable: Swift::UInt32
+  @_hasInitialValue public static let alwaysSensitive: Swift::UInt32
+  @_hasInitialValue public static let neverExtractable: Swift::UInt32
+}
+public enum CSSMKeyUsage {
+  @_hasInitialValue public static let encrypt: Swift::UInt32
+  @_hasInitialValue public static let decrypt: Swift::UInt32
+  @_hasInitialValue public static let any: Swift::UInt32
+}
+public enum CSSMKeyFormat {
+  @_hasInitialValue public static let none: Swift::UInt32
+  @_hasInitialValue public static let appleCustom: Swift::UInt32
+}
+public struct KeyHeader : Swift::Sendable, Swift::Hashable {
+  @_hasInitialValue public static let byteLength: Swift::Int
+  public var headerVersion: Swift::UInt32
+  public var cspID: KeychainDB::CSSMGuid
+  public var blobType: KeychainDB::KeyBlobType
+  public var format: Swift::UInt32
+  public var algorithmID: Swift::UInt32
+  public var keyClass: KeychainDB::KeyClass
+  public var logicalKeySizeInBits: Swift::UInt32
+  public var keyAttr: Swift::UInt32
+  public var keyUsage: Swift::UInt32
+  public var startDate: KeychainDB::CSSMDate
+  public var endDate: KeychainDB::CSSMDate
+  public var wrapAlgorithmID: Swift::UInt32
+  public var wrapMode: Swift::UInt32
+  public var reserved: Swift::UInt32
+  public init(headerVersion: Swift::UInt32, cspID: KeychainDB::CSSMGuid, blobType: KeychainDB::KeyBlobType, format: Swift::UInt32, algorithmID: Swift::UInt32, keyClass: KeychainDB::KeyClass, logicalKeySizeInBits: Swift::UInt32, keyAttr: Swift::UInt32, keyUsage: Swift::UInt32, startDate: KeychainDB::CSSMDate, endDate: KeychainDB::CSSMDate, wrapAlgorithmID: Swift::UInt32, wrapMode: Swift::UInt32, reserved: Swift::UInt32)
+  public static func itemKey() -> KeychainDB::KeyHeader
+  public static func privateKey(keySizeInBits: Swift::UInt32) -> KeychainDB::KeyHeader
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::KeyHeader
+  public func write(to output: inout Foundation::Data)
+  public func toData() -> Foundation::Data
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::KeyHeader, _ b: KeychainDB::KeyHeader) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct WrappedKeyFields : Swift::Sendable, Swift::Hashable {
+  @_hasInitialValue public static let byteLength: Swift::Int
+  public var blobType: Swift::UInt32
+  public var blobFormat: Swift::UInt32
+  public var wrapAlgorithm: Swift::UInt32
+  public var wrapMode: Swift::UInt32
+  public init(blobType: Swift::UInt32, blobFormat: Swift::UInt32, wrapAlgorithm: Swift::UInt32, wrapMode: Swift::UInt32)
+  public static func itemKey() -> KeychainDB::WrappedKeyFields
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::WrappedKeyFields
+  public func write(to output: inout Foundation::Data)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::WrappedKeyFields, _ b: KeychainDB::WrappedKeyFields) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum CodeRequirement {
+  public static func fromBlob(path: Swift::String, requirement: Foundation::Data) throws -> KeychainDB::TrustedApplication
+  public static func forApplication(at url: Foundation::URL) throws -> KeychainDB::TrustedApplication
+}
+public enum KeychainCrypto {
+  @_hasInitialValue public static let blobMagic: Swift::UInt32
+  @_hasInitialValue public static let blobVersionMacOS10_0: Swift::UInt32
+  @_hasInitialValue public static let blobVersionMacOS10_1: Swift::UInt32
+  @_hasInitialValue public static let blobVersionPartition: Swift::UInt32
+  @_hasInitialValue public static let defaultBlobVersion: Swift::UInt32
+  @_hasInitialValue public static let blockSize: Swift::Int
+  @_hasInitialValue public static let keyLength: Swift::Int
+  @_hasInitialValue public static let saltLength: Swift::Int
+  @_hasInitialValue public static let pbkdf2Iterations: Swift::UInt32
+  @_hasInitialValue public static let dbBlobLength: Swift::Int
+  @_hasInitialValue public static let keyBlobLength: Swift::Int
+  @_hasInitialValue public static let ssgpHeaderLength: Swift::Int
+  @_hasInitialValue public static let magicCMSIV: Foundation::Data
+  @_hasInitialValue public static let ssgpMagic: Foundation::Data
+  public static func masterKey(password: Foundation::Data, salt: Foundation::Data) throws -> KeychainDB::SecretBytes
+  public static func decrypt(key: Foundation::Data, iv: Foundation::Data, data: Foundation::Data) throws -> Foundation::Data
+  public static func encrypt(key: Foundation::Data, iv: Foundation::Data, data: Foundation::Data) throws -> Foundation::Data
+  public static func signBlob(version: Swift::UInt32, key: Foundation::Data, chunks: [Foundation::Data]) -> Foundation::Data
+  public static func legacyHMACSHA1(key: Foundation::Data, chunks: [Foundation::Data]) -> Foundation::Data
+  public static func unwrapKey(encryptionKey: Foundation::Data, iv: Foundation::Data, wrapped: Foundation::Data) throws -> KeychainDB::SecretBytes
+  public static func unwrapBlob(encryptionKey: Foundation::Data, iv: Foundation::Data, wrapped: Foundation::Data) throws -> KeychainDB::SecretBytes
+  public static func wrapKey(encryptionKey: Foundation::Data, iv: Foundation::Data, key: Foundation::Data) throws -> Foundation::Data
+  public static func wrapBlob(encryptionKey: Foundation::Data, iv: Foundation::Data, key: Foundation::Data) throws -> Foundation::Data
+}
+public struct DbKeys : Swift::Sendable, Swift::Equatable {
+  public let encryptionKey: KeychainDB::SecretBytes
+  public let signingKey: KeychainDB::SecretBytes
+  public let privateACL: Foundation::Data
+  public init(encryptionKey: KeychainDB::SecretBytes, signingKey: KeychainDB::SecretBytes, privateACL: Foundation::Data)
+  public static func parse(_ plain: Foundation::Data) throws -> KeychainDB::DbKeys
+  public func toData() -> Foundation::Data
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::DbKeys, _ b: KeychainDB::DbKeys) -> Swift::Bool
+}
+public struct DbBlob : Swift::Sendable, Swift::Equatable {
+  public var version: Swift::UInt32
+  public var startCryptoBlob: Swift::UInt32
+  public var totalLength: Swift::UInt32
+  public var randomSignature: Foundation::Data
+  public var sequence: Swift::UInt32
+  public var idleTimeout: Swift::UInt32
+  public var lockOnSleep: Swift::Bool
+  public var parametersPadding: Foundation::Data
+  public var salt: Foundation::Data
+  public var iv: Foundation::Data
+  public var blobSignature: Foundation::Data
+  public var publicACL: Foundation::Data
+  public var cryptoBlob: Foundation::Data
+  public init(version: Swift::UInt32, startCryptoBlob: Swift::UInt32, totalLength: Swift::UInt32, randomSignature: Foundation::Data, sequence: Swift::UInt32, idleTimeout: Swift::UInt32, lockOnSleep: Swift::Bool, parametersPadding: Foundation::Data, salt: Foundation::Data, iv: Foundation::Data, blobSignature: Foundation::Data, publicACL: Foundation::Data, cryptoBlob: Foundation::Data)
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::DbBlob
+  public func toData() -> Foundation::Data
+  public func unlock(password: Foundation::Data) throws -> KeychainDB::DbKeys
+  public mutating func seal(password: Foundation::Data, keys: KeychainDB::DbKeys) throws
+  public mutating func sign(signingKey: Foundation::Data)
+  public func verify(signingKey: Foundation::Data) -> Swift::Bool
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::DbBlob, _ b: KeychainDB::DbBlob) -> Swift::Bool
+}
+public enum PublicACL : Swift::Sendable, Swift::Hashable {
+  case parsed(KeychainDB::ACLBlob)
+  case raw(Foundation::Data)
+  public static func parse(_ data: Foundation::Data) -> KeychainDB::PublicACL
+  public func toData() -> Foundation::Data
+  public var count: Swift::Int {
+    get
+  }
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public var itemName: Swift::String? {
+    get
+  }
+  public var trustedPaths: [Swift::String] {
+    get
+  }
+  public var trustedApplications: [KeychainDB::TrustedApplication]? {
+    get
+  }
+  public var applicationAccess: KeychainDB::ApplicationAccess? {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::PublicACL, _ b: KeychainDB::PublicACL) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct KeyBlob : Swift::Sendable, Swift::Equatable {
+  public var version: Swift::UInt32
+  public var startCryptoBlob: Swift::UInt32
+  public var totalLength: Swift::UInt32
+  public var iv: Foundation::Data
+  public var header: KeychainDB::KeyHeader
+  public var wrapped: KeychainDB::WrappedKeyFields
+  public var blobSignature: Foundation::Data
+  public var publicACL: KeychainDB::PublicACL
+  public var cryptoBlob: Foundation::Data
+  public init(version: Swift::UInt32, startCryptoBlob: Swift::UInt32, totalLength: Swift::UInt32, iv: Foundation::Data, header: KeychainDB::KeyHeader, wrapped: KeychainDB::WrappedKeyFields, blobSignature: Foundation::Data, publicACL: KeychainDB::PublicACL, cryptoBlob: Foundation::Data)
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::KeyBlob
+  public func toData() -> Foundation::Data
+  public func unwrapKey(encryptionKey: Foundation::Data) throws -> KeychainDB::SecretBytes
+  public mutating func sign(signingKey: Foundation::Data)
+  public func verify(signingKey: Foundation::Data) -> Swift::Bool
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::KeyBlob, _ b: KeychainDB::KeyBlob) -> Swift::Bool
+}
+public struct SSGP : Swift::Sendable, Swift::Equatable {
+  public let label: Foundation::Data
+  public let iv: Foundation::Data
+  public let ciphertext: Foundation::Data
+  public init(label: Foundation::Data, iv: Foundation::Data, ciphertext: Foundation::Data)
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::SSGP
+  public func toData() -> Foundation::Data
+  public static func seal(label: Foundation::Data, iv: Foundation::Data, itemKey: Foundation::Data, secret: Foundation::Data) throws -> KeychainDB::SSGP
+  public func open(itemKey: Foundation::Data) throws -> KeychainDB::SecretBytes
+  public var labelHex: Swift::String {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::SSGP, _ b: KeychainDB::SSGP) -> Swift::Bool
+}
+public enum DERTag {
+  @_hasInitialValue public static let integer: Swift::UInt8
+  @_hasInitialValue public static let bitString: Swift::UInt8
+  @_hasInitialValue public static let octetString: Swift::UInt8
+  @_hasInitialValue public static let null: Swift::UInt8
+  @_hasInitialValue public static let oid: Swift::UInt8
+  @_hasInitialValue public static let bmpString: Swift::UInt8
+  @_hasInitialValue public static let sequence: Swift::UInt8
+  @_hasInitialValue public static let set: Swift::UInt8
+  @_hasInitialValue public static let context0: Swift::UInt8
+  @_hasInitialValue public static let context3: Swift::UInt8
+}
+public struct DERTLV : Swift::Sendable, Swift::Hashable {
+  public let tag: Swift::UInt8
+  public let headerStart: Swift::Int
+  public let start: Swift::Int
+  public let end: Swift::Int
+  public let next: Swift::Int
+  public init(tag: Swift::UInt8, headerStart: Swift::Int, start: Swift::Int, end: Swift::Int, next: Swift::Int)
+  public var count: Swift::Int {
+    get
+  }
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public func contents(in bytes: [Swift::UInt8]) -> Foundation::Data
+  public func element(in bytes: [Swift::UInt8]) -> Foundation::Data
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::DERTLV, _ b: KeychainDB::DERTLV) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum DER {
+  @_hasInitialValue public static let pemCertificate: Swift::String
+  @_hasInitialValue public static let pemPrivateKey: Swift::String
+  @_hasInitialValue public static let pemRSAPrivateKey: Swift::String
+  @_hasInitialValue public static let pemPKCS12: Swift::String
+  @_hasInitialValue public static let oidRSAEncryption: Foundation::Data
+  @_hasInitialValue public static let oidECPublicKey: Foundation::Data
+  public static func read(_ bytes: [Swift::UInt8], at offset: Swift::Int) throws -> KeychainDB::DERTLV
+  public static func readTagged(_ bytes: [Swift::UInt8], at offset: Swift::Int, expected: Swift::UInt8) throws -> KeychainDB::DERTLV
+  public static func appendElement(tag: Swift::UInt8, contents: Foundation::Data, to output: inout Foundation::Data)
+  public static func encodeElement(tag: Swift::UInt8, contents: Foundation::Data) -> Foundation::Data
+  public static func appendLength(_ length: Swift::Int, to output: inout Foundation::Data)
+  public static func decodePrivateKey(_ data: Foundation::Data) throws -> Foundation::Data
+  public static func pemBlock(_ data: Foundation::Data, label: Swift::String) throws -> Foundation::Data
+  public static func pemOrDER(_ data: Foundation::Data) throws -> Foundation::Data
+  public static func toPEM(label: Swift::String, der: Foundation::Data) -> Swift::String
+}
+public struct X509CertificateDER : Swift::Sendable, Swift::Equatable {
+  public let serialNumber: Foundation::Data
+  public let issuer: Foundation::Data
+  public let subject: Foundation::Data
+  public let subjectPublicKey: Foundation::Data
+  public let subjectKeyIdentifier: Foundation::Data?
+  public let commonName: Swift::String?
+  public init(serialNumber: Foundation::Data, issuer: Foundation::Data, subject: Foundation::Data, subjectPublicKey: Foundation::Data, subjectKeyIdentifier: Foundation::Data?, commonName: Swift::String?)
+  public var publicKeyHash: Foundation::Data {
+    get
+  }
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::X509CertificateDER
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::X509CertificateDER, _ b: KeychainDB::X509CertificateDER) -> Swift::Bool
+}
+public struct PrivateKeyInfoDER : Swift::Sendable, Swift::Equatable {
+  public let algorithmOID: Foundation::Data
+  public let privateKey: Foundation::Data
+  public init(algorithmOID: Foundation::Data, privateKey: Foundation::Data)
+  public var isRSA: Swift::Bool {
+    get
+  }
+  public var isEC: Swift::Bool {
+    get
+  }
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::PrivateKeyInfoDER
+  public func rsaKeySizeInBits() throws -> Swift::UInt32
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::PrivateKeyInfoDER, _ b: KeychainDB::PrivateKeyInfoDER) -> Swift::Bool
+}
+public enum KeychainFormat {
+  @_hasInitialValue public static let signature: [Swift::UInt8]
+  @_hasInitialValue public static let version: Swift::UInt32
+  @_hasInitialValue public static let headerSizeField: Swift::UInt32
+  @_hasInitialValue public static let headerLength: Swift::Int
+  @_hasInitialValue public static let tableHeaderLength: Swift::Int
+  @_hasInitialValue public static let recordHeaderLength: Swift::Int
+}
+public enum Value : Swift::Sendable, Swift::Hashable {
+  case string(Foundation::Data)
+  case sint32(Swift::Int32)
+  case uint32(Swift::UInt32)
+  case date(Foundation::Data)
+  case blob(Foundation::Data)
+  public var bytesValue: Foundation::Data? {
+    get
+  }
+  public var uint32Value: Swift::UInt32? {
+    get
+  }
+  public var displayString: Swift::String {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::Value, _ b: KeychainDB::Value) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public func trimNUL(_ data: Foundation::Data) -> Foundation::Data
+public struct Record : Swift::Sendable, Swift::Hashable {
+  public var number: Swift::UInt32
+  public var version: Swift::UInt32
+  public var unknown3: Swift::UInt32
+  public var unknown5: Swift::UInt32
+  public var keyData: Foundation::Data
+  public var attributes: [KeychainDB::Value?]
+  public init(number: Swift::UInt32, version: Swift::UInt32, unknown3: Swift::UInt32, unknown5: Swift::UInt32, keyData: Foundation::Data, attributes: [KeychainDB::Value?])
+  public func attribute(at index: Swift::Int) -> KeychainDB::Value?
+  public mutating func setAttribute(at index: Swift::Int, to value: KeychainDB::Value?)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Record, _ b: KeychainDB::Record) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum Slot : Swift::Sendable, Swift::Hashable {
+  case record(KeychainDB::Record)
+  case free(Swift::UInt32)
+  case empty
+  public var record: KeychainDB::Record? {
+    get
+  }
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::Slot, _ b: KeychainDB::Slot) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum TableIndexes : Swift::Sendable, Swift::Hashable {
+  case parsed(KeychainDB::IndexBlob)
+  case raw(Foundation::Data)
+  public func toData(tableOffset: Swift::Int) -> Foundation::Data
+  public var count: Swift::Int {
+    get
+  }
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public var blob: KeychainDB::IndexBlob? {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::TableIndexes, _ b: KeychainDB::TableIndexes) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Table : Swift::Sendable, Swift::Equatable {
+  public let recordType: KeychainDB::RecordType
+  public var freeListHead: Swift::UInt32
+  public var slots: [KeychainDB::Slot]
+  internal var layout: [Swift::Int]
+  public var indexes: KeychainDB::TableIndexes
+  public init(recordType: KeychainDB::RecordType, freeListHead: Swift::UInt32, slots: [KeychainDB::Slot], layout: [Swift::Int], indexes: KeychainDB::TableIndexes)
+  public var records: [KeychainDB::Record] {
+    get
+  }
+  public var recordCount: Swift::Int {
+    get
+  }
+  public var nextRecordNumber: Swift::UInt32 {
+    get
+  }
+  public var uniqueIndexAttributeIDs: [Swift::UInt32]? {
+    get
+  }
+  @discardableResult
+  public mutating func insert(_ record: KeychainDB::Record) -> Swift::UInt32
+  @discardableResult
+  public mutating func delete(recordNumber: Swift::UInt32) -> Swift::Bool
+  public func hasRecordWithUniqueKey(relation: KeychainDB::Relation, attributes: [KeychainDB::Value?]) -> Swift::Bool
+  public mutating func rebuildIndexes(relation: KeychainDB::Relation) throws
+  public mutating func mutateRecord(number: Swift::UInt32, _ body: (inout KeychainDB::Record) throws -> Swift::Void) throws -> Swift::Bool
+  public mutating func mutateFirstRecord(_ body: (inout KeychainDB::Record) throws -> Swift::Void) throws -> Swift::Bool
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Table, _ b: KeychainDB::Table) -> Swift::Bool
+}
+public struct KeychainContainer : Swift::Sendable, Swift::Equatable {
+  public var version: Swift::UInt32
+  public var headerSize: Swift::UInt32
+  public var authOffset: Swift::UInt32
+  public var tables: [KeychainDB::Table]
+  @_hasInitialValue public var commitVersion: Swift::UInt32?
+  public init(version: Swift::UInt32, headerSize: Swift::UInt32, authOffset: Swift::UInt32, tables: [KeychainDB::Table], commitVersion: Swift::UInt32?)
+  public static func parse(_ data: Foundation::Data) throws -> KeychainDB::KeychainContainer
+  public func schema() throws -> KeychainDB::Schema
+  public mutating func bumpCommitVersion()
+  public func table(for recordType: KeychainDB::RecordType) -> KeychainDB::Table?
+  public func tableIndex(for recordType: KeychainDB::RecordType) -> Swift::Int?
+  public func toData() -> Foundation::Data
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::KeychainContainer, _ b: KeychainDB::KeychainContainer) -> Swift::Bool
+}
+public enum IndexValue : Swift::Sendable, Swift::Hashable, Swift::Comparable {
+  case integer(Swift::UInt32)
+  case bytes(Foundation::Data)
+  public static func < (lhs: KeychainDB::IndexValue, rhs: KeychainDB::IndexValue) -> Swift::Bool
+  public static func fromValue(_ value: KeychainDB::Value?, format: KeychainDB::AttributeFormat) -> KeychainDB::IndexValue
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::IndexValue, _ b: KeychainDB::IndexValue) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct IndexEntry : Swift::Sendable, Swift::Hashable {
+  public let recordNumber: Swift::UInt32
+  public let key: [KeychainDB::IndexValue]
+  public init(recordNumber: Swift::UInt32, key: [KeychainDB::IndexValue])
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::IndexEntry, _ b: KeychainDB::IndexEntry) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TableIndex : Swift::Sendable, Swift::Hashable {
+  public let id: Swift::UInt32
+  public let kind: Swift::UInt32
+  public var attributeIDs: [Swift::UInt32]
+  public var entries: [KeychainDB::IndexEntry]
+  public init(id: Swift::UInt32, kind: Swift::UInt32, attributeIDs: [Swift::UInt32], entries: [KeychainDB::IndexEntry])
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::TableIndex, _ b: KeychainDB::TableIndex) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct IndexBlob : Swift::Sendable, Swift::Hashable {
+  public var indexes: [KeychainDB::TableIndex]
+  public init(indexes: [KeychainDB::TableIndex])
+  public var encodedLength: Swift::Int {
+    get
+  }
+  public var entryCount: Swift::Int {
+    get
+  }
+  public static func parse(_ data: Foundation::Data, tableOffset: Swift::Int, relation: KeychainDB::Relation?) throws -> KeychainDB::IndexBlob
+  public func toData(tableOffset: Swift::Int) -> Foundation::Data
+  public mutating func insertRecord(_ recordNumber: Swift::UInt32, key: (Swift::UInt32) -> KeychainDB::IndexValue)
+  public mutating func insertRecord(_ recordNumber: Swift::UInt32, key: (Swift::UInt32) -> KeychainDB::IndexValue, where indexable: ([Swift::UInt32]) -> Swift::Bool)
+  public mutating func removeRecord(_ recordNumber: Swift::UInt32)
+  public func recordNumbers(forIndexID indexID: Swift::UInt32) -> [Swift::UInt32]?
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::IndexBlob, _ b: KeychainDB::IndexBlob) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct KeychainDBClient : Swift::Sendable {
+  public var open: @Sendable (Foundation::URL) throws -> KeychainDB::KeychainFile
+  public var create: @Sendable (Foundation::Data, KeychainDB::CreateOptions) throws -> KeychainDB::KeychainFile
+  public var save: @Sendable (KeychainDB::KeychainFile, Foundation::URL) throws -> Swift::Void
+  public var resolveKeychain: @Sendable (Swift::String, [Foundation::URL]) throws -> Foundation::URL
+  public var extractRequirement: @Sendable (Foundation::URL) throws -> KeychainDB::TrustedApplication
+  public var decodeIdentity: @Sendable (Foundation::Data, Swift::String?) throws -> KeychainDB::PKCS12Identity
+  public init(open: @escaping @Sendable (Foundation::URL) throws -> KeychainDB::KeychainFile, create: @escaping @Sendable (Foundation::Data, KeychainDB::CreateOptions) throws -> KeychainDB::KeychainFile, save: @escaping @Sendable (KeychainDB::KeychainFile, Foundation::URL) throws -> Swift::Void, resolveKeychain: @escaping @Sendable (Swift::String, [Foundation::URL]) throws -> Foundation::URL, extractRequirement: @escaping @Sendable (Foundation::URL) throws -> KeychainDB::TrustedApplication, decodeIdentity: @escaping @Sendable (Foundation::Data, Swift::String?) throws -> KeychainDB::PKCS12Identity)
+}
+extension KeychainDB::KeychainDBClient : Dependencies::DependencyKey {
+  public static var liveValue: KeychainDB::KeychainDBClient {
+    get
+  }
+  public static var testValue: KeychainDB::KeychainDBClient {
+    get
+  }
+  public typealias Value = KeychainDB::KeychainDBClient
+}
+extension Dependencies::DependencyValues {
+  public var keychainDB: KeychainDB::KeychainDBClient {
+    get
+    set
+  }
+}
+public struct ItemChanges : Swift::Sendable, Swift::Equatable {
+  @_hasInitialValue public var label: Swift::String?
+  @_hasInitialValue public var description: Swift::String?
+  @_hasInitialValue public var comment: Swift::String?
+  @_hasInitialValue public var generic: Foundation::Data?
+  @_hasInitialValue public var securityDomain: Swift::String?
+  public var attributes: [(Swift::String, KeychainDB::Value)]
+  public static func == (lhs: KeychainDB::ItemChanges, rhs: KeychainDB::ItemChanges) -> Swift::Bool
+  public init(label: Swift::String? = nil, description: Swift::String? = nil, comment: Swift::String? = nil, generic: Foundation::Data? = nil, securityDomain: Swift::String? = nil, attributes: [(Swift::String, KeychainDB::Value)] = [])
+  public var isEmpty: Swift::Bool {
+    get
+  }
+}
+public struct KeychainSettings : Swift::Sendable, Swift::Equatable {
+  @_hasInitialValue public static let noTimeout: Swift::UInt32
+  public var idleTimeout: Swift::UInt32
+  public var lockOnSleep: Swift::Bool
+  public init(idleTimeout: Swift::UInt32, lockOnSleep: Swift::Bool)
+  public var neverTimesOut: Swift::Bool {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::KeychainSettings, _ b: KeychainDB::KeychainSettings) -> Swift::Bool
+}
+public struct StoredIdentity : Swift::Sendable, Swift::Equatable {
+  public let label: Swift::String?
+  public let publicKeyHash: Foundation::Data
+  public let certificateRecord: Swift::UInt32
+  public let certificate: Foundation::Data
+  public let privateKeyRecord: Swift::UInt32?
+  public init(label: Swift::String?, publicKeyHash: Foundation::Data, certificateRecord: Swift::UInt32, certificate: Foundation::Data, privateKeyRecord: Swift::UInt32?)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::StoredIdentity, _ b: KeychainDB::StoredIdentity) -> Swift::Bool
+}
+extension KeychainDB::KeychainFile {
+  public mutating func updateItem(recordType: KeychainDB::RecordType, recordNumber: Swift::UInt32, changes: KeychainDB::ItemChanges, secret: Foundation::Data? = nil, timestamp: Swift::String? = nil) throws
+  @discardableResult
+  public mutating func deleteItem(recordType: KeychainDB::RecordType, recordNumber: Swift::UInt32) throws -> Swift::Int
+  @discardableResult
+  public mutating func deleteCertificate(publicKeyHash: Foundation::Data) throws -> Swift::Int
+  @discardableResult
+  public mutating func deleteIdentity(publicKeyHash: Foundation::Data) throws -> Swift::Int
+  public mutating func setItemTrust(recordType: KeychainDB::RecordType, recordNumber: Swift::UInt32, trustedApplications: [KeychainDB::TrustedApplication]) throws
+  public mutating func setItemAccess(recordType: KeychainDB::RecordType, recordNumber: Swift::UInt32, access: KeychainDB::ApplicationAccess) throws
+  public mutating func setPrivateKeyTrust(recordNumber: Swift::UInt32, trustedApplications: [KeychainDB::TrustedApplication]) throws
+  public mutating func setPrivateKeyAccess(recordNumber: Swift::UInt32, access: KeychainDB::ApplicationAccess) throws
+  public func itemApplicationAccess(recordType: KeychainDB::RecordType, recordNumber: Swift::UInt32) throws -> KeychainDB::ApplicationAccess?
+  public func privateKeyApplicationAccess(recordNumber: Swift::UInt32) throws -> KeychainDB::ApplicationAccess?
+  public func itemTrustedApplications(recordType: KeychainDB::RecordType, recordNumber: Swift::UInt32) throws -> [KeychainDB::TrustedApplication]?
+  public func privateKeyTrustedApplications(recordNumber: Swift::UInt32) throws -> [KeychainDB::TrustedApplication]?
+  public mutating func changePassword(old: Foundation::Data, new: Foundation::Data) throws
+  public mutating func changePassword(old: Swift::String, new: Swift::String) throws
+  public func settings() throws -> KeychainDB::KeychainSettings
+  public mutating func setSettings(_ settings: KeychainDB::KeychainSettings) throws
+  public func identities() -> [KeychainDB::StoredIdentity]
+  public func privateKeyPKCS8(recordNumber: Swift::UInt32) throws -> KeychainDB::SecretBytes
+}
+public enum KeychainError : Swift::Error, Swift::Sendable, Swift::Equatable, Foundation::LocalizedError, Swift::CustomStringConvertible {
+  case notAKeychain
+  case truncated(offset: Swift::Int, length: Swift::Int)
+  case format(Swift::String)
+  case missingTable(Swift::String)
+  case wrongPassword
+  case locked
+  case missingItemKey(label: Swift::String)
+  case crypto(Swift::String)
+  case noSuchItem
+  case duplicateItem
+  case io(context: Swift::String, reason: Swift::String)
+  case other(Swift::String)
+  public var exitCode: Swift::UInt8 {
+    get
+  }
+  public var errorDescription: Swift::String? {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::KeychainError, _ b: KeychainDB::KeychainError) -> Swift::Bool
+}
+public struct Item : Swift::Sendable, Swift::Equatable {
+  public let recordType: KeychainDB::RecordType
+  public let record: KeychainDB::Record
+  private let schema: KeychainDB::Schema
+  public init(recordType: KeychainDB::RecordType, record: KeychainDB::Record, schema: KeychainDB::Schema)
+  public var number: Swift::UInt32 {
+    get
+  }
+  public func attribute(named name: Swift::String) -> KeychainDB::Value?
+  public func text(named name: Swift::String) -> Swift::String?
+  public func numberAttribute(named name: Swift::String) -> Swift::UInt32?
+  public var account: Swift::String? {
+    get
+  }
+  public var service: Swift::String? {
+    get
+  }
+  public var server: Swift::String? {
+    get
+  }
+  public var label: Swift::String? {
+    get
+  }
+  public var path: Swift::String? {
+    get
+  }
+  public var port: Swift::UInt32? {
+    get
+  }
+  public var volume: Swift::String? {
+    get
+  }
+  public var address: Swift::String? {
+    get
+  }
+  public var signature: Swift::String? {
+    get
+  }
+  public var created: Swift::String? {
+    get
+  }
+  public var modified: Swift::String? {
+    get
+  }
+  public func displayAttribute(named name: Swift::String) -> Swift::String?
+  public var attributes: [(Swift::String, KeychainDB::Value)] {
+    get
+  }
+  public var hasSecret: Swift::Bool {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Item, _ b: KeychainDB::Item) -> Swift::Bool
+}
+public struct ItemRef : Swift::Sendable, Swift::Hashable {
+  public let keychainURL: Foundation::URL
+  public let commitVersion: Swift::UInt32
+  public let recordType: KeychainDB::RecordType
+  public let recordNumber: Swift::UInt32
+  public var className: Swift::String? {
+    get
+  }
+  public func encode() throws -> Swift::String
+  public static func decode(_ encoded: Swift::String) throws -> KeychainDB::ItemRef
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::ItemRef, _ b: KeychainDB::ItemRef) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Query : Swift::Sendable, Swift::Equatable {
+  @_hasInitialValue public var recordType: KeychainDB::RecordType?
+  @_hasInitialValue public var account: Swift::String?
+  @_hasInitialValue public var service: Swift::String?
+  @_hasInitialValue public var server: Swift::String?
+  @_hasInitialValue public var label: Swift::String?
+  @_hasInitialValue public var path: Swift::String?
+  @_hasInitialValue public var port: Swift::UInt32?
+  @_hasInitialValue public var volume: Swift::String?
+  @_hasInitialValue public var address: Swift::String?
+  @_hasInitialValue public var signature: Swift::String?
+  @_hasInitialValue public var description: Swift::String?
+  @_hasInitialValue public var comment: Swift::String?
+  @_hasInitialValue public var securityDomain: Swift::String?
+  @_hasInitialValue public var generic: Swift::String?
+  public var attributes: [(Swift::String, Swift::String)]
+  public static func == (lhs: KeychainDB::Query, rhs: KeychainDB::Query) -> Swift::Bool
+  public init(recordType: KeychainDB::RecordType? = nil, account: Swift::String? = nil, service: Swift::String? = nil, server: Swift::String? = nil, label: Swift::String? = nil, path: Swift::String? = nil, port: Swift::UInt32? = nil, volume: Swift::String? = nil, address: Swift::String? = nil, signature: Swift::String? = nil, description: Swift::String? = nil, comment: Swift::String? = nil, securityDomain: Swift::String? = nil, generic: Swift::String? = nil, attributes: [(Swift::String, Swift::String)] = [])
+  public static func generic() -> KeychainDB::Query
+  public static func internet() -> KeychainDB::Query
+  public static func appleShare() -> KeychainDB::Query
+  public var isEmpty: Swift::Bool {
+    get
+  }
+}
+public struct KeychainInfo : Swift::Sendable, Swift::Equatable {
+  public let version: Swift::UInt32
+  public let tables: [(KeychainDB::RecordType, Swift::Int)]
+  public let blobVersion: Swift::UInt32
+  public let sequence: Swift::UInt32
+  public let idleTimeout: Swift::UInt32
+  public let lockOnSleep: Swift::Bool
+  public let salt: Swift::String
+  public let iv: Swift::String
+  public let pbkdf2Iterations: Swift::UInt32
+  public static func == (lhs: KeychainDB::KeychainInfo, rhs: KeychainDB::KeychainInfo) -> Swift::Bool
+  public init(version: Swift::UInt32, tables: [(KeychainDB::RecordType, Swift::Int)], blobVersion: Swift::UInt32, sequence: Swift::UInt32, idleTimeout: Swift::UInt32, lockOnSleep: Swift::Bool, salt: Swift::String, iv: Swift::String, pbkdf2Iterations: Swift::UInt32)
+}
+public struct KeychainVerification : Swift::Sendable, Swift::Equatable {
+  public let databaseSignatureValid: Swift::Bool
+  public let verifiedKeyCount: Swift::Int
+  public let totalKeyCount: Swift::Int
+  public let readableItemCount: Swift::Int
+  public let totalItemCount: Swift::Int
+  public let parsedIndexTableCount: Swift::Int
+  public let totalTableCount: Swift::Int
+  public init(databaseSignatureValid: Swift::Bool, verifiedKeyCount: Swift::Int, totalKeyCount: Swift::Int, readableItemCount: Swift::Int, totalItemCount: Swift::Int, parsedIndexTableCount: Swift::Int, totalTableCount: Swift::Int)
+  public var isHealthy: Swift::Bool {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::KeychainVerification, _ b: KeychainDB::KeychainVerification) -> Swift::Bool
+}
+public struct KeychainFile : Swift::Sendable {
+  @_hasInitialValue public static let fourCharCodeAttributes: Swift::Set<Swift::String>
+  @_hasStorage @_hasInitialValue public var url: Foundation::URL? {
+    get
+  }
+  @_hasStorage public var keychain: KeychainDB::KeychainContainer {
+    get
+  }
+  @_hasStorage public var schema: KeychainDB::Schema {
+    get
+  }
+  @_hasInitialValue internal var keys: KeychainDB::DbKeys?
+  internal var itemKeys: [Foundation::Data : KeychainDB::SecretBytes]
+  public init(url: Foundation::URL?, keychain: KeychainDB::KeychainContainer, schema: KeychainDB::Schema, keys: KeychainDB::DbKeys? = nil, itemKeys: [Foundation::Data : KeychainDB::SecretBytes] = [:])
+  public static func open(at url: Foundation::URL) throws -> KeychainDB::KeychainFile
+  public static func fromData(_ data: Foundation::Data) throws -> KeychainDB::KeychainFile
+  public var isUnlocked: Swift::Bool {
+    get
+  }
+  public var itemKeyCount: Swift::Int {
+    get
+  }
+  public func dbBlob() throws -> KeychainDB::DbBlob
+  public mutating func unlock(password: Foundation::Data) throws
+  public mutating func unlock(password: Swift::String) throws
+  public var items: [KeychainDB::Item] {
+    get
+  }
+  public func items(ofType recordType: KeychainDB::RecordType) -> [KeychainDB::Item]
+  public var queryableItems: [KeychainDB::Item] {
+    get
+  }
+  public func select(_ expression: KeychainDB::Expression) throws -> [KeychainDB::Item]
+  public func select(query: Swift::String) throws -> [KeychainDB::Item]
+  public func itemRef(for item: KeychainDB::Item) throws -> KeychainDB::ItemRef
+  public func resolveRef(_ reference: KeychainDB::ItemRef) throws -> KeychainDB::Item
+  public func records(ofType recordType: KeychainDB::RecordType) -> [KeychainDB::Record]
+  public func secret(for item: KeychainDB::Item) throws -> KeychainDB::SecretBytes
+  public func find(_ query: KeychainDB::Query) -> [KeychainDB::Item]
+  public func findOne(_ query: KeychainDB::Query) throws -> KeychainDB::Item
+  public func info() throws -> KeychainDB::KeychainInfo
+  public func verify() throws -> KeychainDB::KeychainVerification
+  public func save(to destinationURL: Foundation::URL) throws
+  public func saveInPlace() throws
+}
+@_hasInitialValue public let systemKeychainPath: Swift::String
+public struct KeychainLocator : Swift::Sendable, Swift::Equatable {
+  public let searchPaths: [Foundation::URL]
+  public init(searchPaths: [Foundation::URL]) throws
+  public func resolve(_ input: Swift::String) -> Foundation::URL
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::KeychainLocator, _ b: KeychainDB::KeychainLocator) -> Swift::Bool
+}
+public struct CreateOptions : Swift::Sendable, Swift::Equatable {
+  public var idleTimeout: Swift::UInt32
+  public var lockOnSleep: Swift::Bool
+  public init(idleTimeout: Swift::UInt32 = 300, lockOnSleep: Swift::Bool = true)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::CreateOptions, _ b: KeychainDB::CreateOptions) -> Swift::Bool
+}
+public struct NewItem : Swift::Sendable, Swift::Equatable {
+  @_hasInitialValue public var label: Swift::String?
+  @_hasInitialValue public var account: Swift::String?
+  @_hasInitialValue public var service: Swift::String?
+  @_hasInitialValue public var generic: Foundation::Data?
+  @_hasInitialValue public var server: Swift::String?
+  @_hasInitialValue public var securityDomain: Swift::String?
+  @_hasInitialValue public var path: Swift::String?
+  @_hasInitialValue public var port: Swift::UInt32?
+  @_hasInitialValue public var protocolCode: [Swift::UInt8]?
+  @_hasInitialValue public var authType: [Swift::UInt8]?
+  @_hasInitialValue public var volume: Swift::String?
+  @_hasInitialValue public var address: Swift::String?
+  @_hasInitialValue public var signature: Swift::String?
+  @_hasInitialValue public var description: Swift::String?
+  @_hasInitialValue public var comment: Swift::String?
+  public var trustedApplications: [KeychainDB::TrustedApplication]
+  public init(label: Swift::String? = nil, account: Swift::String? = nil, service: Swift::String? = nil, generic: Foundation::Data? = nil, server: Swift::String? = nil, securityDomain: Swift::String? = nil, path: Swift::String? = nil, port: Swift::UInt32? = nil, protocolCode: [Swift::UInt8]? = nil, authType: [Swift::UInt8]? = nil, volume: Swift::String? = nil, address: Swift::String? = nil, signature: Swift::String? = nil, description: Swift::String? = nil, comment: Swift::String? = nil, trustedApplications: [KeychainDB::TrustedApplication] = [])
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::NewItem, _ b: KeychainDB::NewItem) -> Swift::Bool
+}
+public struct NewIdentity : Swift::Sendable, Swift::Equatable {
+  public var certificate: Foundation::Data
+  public var privateKey: Foundation::Data
+  @_hasInitialValue public var label: Swift::String?
+  public var trustedApplications: [KeychainDB::TrustedApplication]
+  public init(certificate: Foundation::Data, privateKey: Foundation::Data, label: Swift::String? = nil, trustedApplications: [KeychainDB::TrustedApplication] = [])
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::NewIdentity, _ b: KeychainDB::NewIdentity) -> Swift::Bool
+}
+public func formatKeychainTimestamp(_ unixSeconds: Swift::Int64) -> Swift::String
+public func nowKeychainTimestamp() -> Swift::String
+extension KeychainDB::KeychainFile {
+  public static func create(password: Foundation::Data, options: KeychainDB::CreateOptions = CreateOptions()) throws -> KeychainDB::KeychainFile
+  public static func create(password: Swift::String, options: KeychainDB::CreateOptions = CreateOptions()) throws -> KeychainDB::KeychainFile
+  public mutating func addPassword(recordType: KeychainDB::RecordType, item: KeychainDB::NewItem, secret: Foundation::Data, timestamp: Swift::String? = nil) throws
+  public mutating func addPassword(recordType: KeychainDB::RecordType, item: KeychainDB::NewItem, secret: Foundation::Data, timestamp: Swift::String, access: KeychainDB::ApplicationAccess) throws
+  @discardableResult
+  public mutating func addIdentity(_ identity: KeychainDB::NewIdentity) throws -> Foundation::Data
+  @discardableResult
+  public mutating func addIdentity(_ identity: KeychainDB::NewIdentity, access: KeychainDB::ApplicationAccess) throws -> Foundation::Data
+}
+public struct PKCS12Identity : Swift::Sendable, Swift::Equatable {
+  public let certificate: Foundation::Data
+  public let privateKey: Foundation::Data
+  public let friendlyName: Swift::String?
+  public init(certificate: Foundation::Data, privateKey: Foundation::Data, friendlyName: Swift::String? = nil)
+  public static func fromPEM(_ data: Foundation::Data) throws -> KeychainDB::PKCS12Identity
+  public func toPEM() -> Swift::String
+  public func toPKCS12(password: Swift::String) throws -> Foundation::Data
+  public func toPKCS12PEM(password: Swift::String) throws -> Swift::String
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::PKCS12Identity, _ b: KeychainDB::PKCS12Identity) -> Swift::Bool
+}
+public enum PKCS12 {
+  public static func isCombinedPEM(_ data: Foundation::Data) -> Swift::Bool
+  public static func decodeIdentity(_ data: Foundation::Data, password: Swift::String?) throws -> KeychainDB::PKCS12Identity
+  public static func decode(_ data: Foundation::Data, password: Swift::String) throws -> KeychainDB::PKCS12Identity
+  public static func encode(_ identity: KeychainDB::PKCS12Identity, password: Swift::String) throws -> Foundation::Data
+}
+public enum Comparison : Swift::Sendable, Swift::Hashable {
+  case equal
+  case notEqual
+  case less
+  case lessEqual
+  case greater
+  case greaterEqual
+  case like
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::Comparison, _ b: KeychainDB::Comparison) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct MatchOptions : Swift::Sendable, Swift::Hashable {
+  public var caseInsensitive: Swift::Bool
+  public var diacriticInsensitive: Swift::Bool
+  public init(caseInsensitive: Swift::Bool = false, diacriticInsensitive: Swift::Bool = false)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::MatchOptions, _ b: KeychainDB::MatchOptions) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Predicate : Swift::Sendable, Swift::Hashable {
+  public let field: Swift::String
+  public let comparison: KeychainDB::Comparison
+  public let value: Swift::String
+  public let options: KeychainDB::MatchOptions
+  public init(field: Swift::String, comparison: KeychainDB::Comparison, value: Swift::String, options: KeychainDB::MatchOptions = MatchOptions())
+  public static func parse(_ input: Swift::String) throws -> KeychainDB::Predicate
+  public func matches(_ item: KeychainDB::Item) throws -> Swift::Bool
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Predicate, _ b: KeychainDB::Predicate) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Expression : Swift::Sendable, Swift::Hashable {
+  public let predicates: [KeychainDB::Predicate]
+  public init(predicates: [KeychainDB::Predicate] = [])
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public static func parsePredicates(_ inputs: [Swift::String]) throws -> KeychainDB::Expression
+  public static func parse(_ expression: Swift::String) throws -> KeychainDB::Expression
+  public func matches(_ item: KeychainDB::Item) throws -> Swift::Bool
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Expression, _ b: KeychainDB::Expression) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum QueryHelpers {
+  public static func className(for recordType: KeychainDB::RecordType) -> Swift::String?
+  public static func recordType(named name: Swift::String) -> KeychainDB::RecordType?
+  public static func canonicalField(_ field: Swift::String) -> Swift::String
+}
+public enum KeychainRecordConstants {
+  @_hasInitialValue public static let keyClassSymmetric: Swift::UInt32
+  @_hasInitialValue public static let keyType3DES3Key: Swift::UInt32
+  @_hasInitialValue public static let certTypeX509V3: Swift::UInt32
+  @_hasInitialValue public static let certEncodingDER: Swift::UInt32
+  @_hasInitialValue public static let keyClassPrivate: Swift::UInt32
+  @_hasInitialValue public static let keyTypeRSA: Swift::UInt32
+}
+public struct ItemKeyRecord : Swift::Sendable, Swift::Equatable {
+  public var keyClass: Swift::UInt32
+  public var printName: Foundation::Data
+  public var alias: Foundation::Data
+  public var permanent: Swift::Bool
+  public var isPrivate: Swift::Bool
+  public var modifiable: Swift::Bool
+  public var label: Foundation::Data
+  public var applicationTag: Foundation::Data
+  public var keyCreator: Foundation::Data
+  public var keyType: Swift::UInt32
+  public var keySizeInBits: Swift::UInt32
+  public var effectiveKeySize: Swift::UInt32
+  public var startDate: Foundation::Data
+  public var endDate: Foundation::Data
+  public var sensitive: Swift::Bool
+  public var alwaysSensitive: Swift::Bool
+  public var extractable: Swift::Bool
+  public var neverExtractable: Swift::Bool
+  public var encrypt: Swift::Bool
+  public var decrypt: Swift::Bool
+  public var derive: Swift::Bool
+  public var sign: Swift::Bool
+  public var verify: Swift::Bool
+  public var signRecover: Swift::Bool
+  public var verifyRecover: Swift::Bool
+  public var wrap: Swift::Bool
+  public var unwrap: Swift::Bool
+  public init(keyClass: Swift::UInt32, printName: Foundation::Data, alias: Foundation::Data, permanent: Swift::Bool, isPrivate: Swift::Bool, modifiable: Swift::Bool, label: Foundation::Data, applicationTag: Foundation::Data, keyCreator: Foundation::Data, keyType: Swift::UInt32, keySizeInBits: Swift::UInt32, effectiveKeySize: Swift::UInt32, startDate: Foundation::Data, endDate: Foundation::Data, sensitive: Swift::Bool, alwaysSensitive: Swift::Bool, extractable: Swift::Bool, neverExtractable: Swift::Bool, encrypt: Swift::Bool, decrypt: Swift::Bool, derive: Swift::Bool, sign: Swift::Bool, verify: Swift::Bool, signRecover: Swift::Bool, verifyRecover: Swift::Bool, wrap: Swift::Bool, unwrap: Swift::Bool)
+  public static func forItemKey(label: Foundation::Data) -> KeychainDB::ItemKeyRecord
+  public func toAttributes(for relation: KeychainDB::Relation) -> [KeychainDB::Value?]
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::ItemKeyRecord, _ b: KeychainDB::ItemKeyRecord) -> Swift::Bool
+}
+public struct PasswordRecord : Swift::Sendable, Swift::Equatable {
+  public var created: Swift::String
+  public var modified: Swift::String
+  public var printName: Swift::String
+  @_hasInitialValue public var description: Swift::String?
+  @_hasInitialValue public var comment: Swift::String?
+  @_hasInitialValue public var account: Swift::String?
+  @_hasInitialValue public var service: Swift::String?
+  @_hasInitialValue public var generic: Foundation::Data?
+  @_hasInitialValue public var server: Swift::String?
+  @_hasInitialValue public var securityDomain: Swift::String?
+  @_hasInitialValue public var path: Swift::String?
+  @_hasInitialValue public var port: Swift::UInt32?
+  @_hasInitialValue public var protocolCode: [Swift::UInt8]?
+  @_hasInitialValue public var authType: [Swift::UInt8]?
+  @_hasInitialValue public var volume: Swift::String?
+  @_hasInitialValue public var address: Swift::String?
+  @_hasInitialValue public var signature: Swift::String?
+  public init(created: Swift::String = "", modified: Swift::String = "", printName: Swift::String = "", description: Swift::String? = nil, comment: Swift::String? = nil, account: Swift::String? = nil, service: Swift::String? = nil, generic: Foundation::Data? = nil, server: Swift::String? = nil, securityDomain: Swift::String? = nil, path: Swift::String? = nil, port: Swift::UInt32? = nil, protocolCode: [Swift::UInt8]? = nil, authType: [Swift::UInt8]? = nil, volume: Swift::String? = nil, address: Swift::String? = nil, signature: Swift::String? = nil)
+  public func toAttributes(for relation: KeychainDB::Relation) -> [KeychainDB::Value?]
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::PasswordRecord, _ b: KeychainDB::PasswordRecord) -> Swift::Bool
+}
+public struct CertificateRecord : Swift::Sendable, Swift::Equatable {
+  public var certType: Swift::UInt32
+  public var certEncoding: Swift::UInt32
+  public var printName: Swift::String
+  public var alias: Foundation::Data
+  public var subject: Foundation::Data
+  public var issuer: Foundation::Data
+  public var serialNumber: Foundation::Data
+  @_hasInitialValue public var subjectKeyIdentifier: Foundation::Data?
+  public var publicKeyHash: Foundation::Data
+  public init(certType: Swift::UInt32, certEncoding: Swift::UInt32, printName: Swift::String, alias: Foundation::Data, subject: Foundation::Data, issuer: Foundation::Data, serialNumber: Foundation::Data, subjectKeyIdentifier: Foundation::Data?, publicKeyHash: Foundation::Data)
+  public static func forCertificate(label: Swift::String, certificate: KeychainDB::X509CertificateDER) -> KeychainDB::CertificateRecord
+  public func toAttributes(for relation: KeychainDB::Relation) -> [KeychainDB::Value?]
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::CertificateRecord, _ b: KeychainDB::CertificateRecord) -> Swift::Bool
+}
+public struct PrivateKeyRecord : Swift::Sendable, Swift::Equatable {
+  public var keyClass: Swift::UInt32
+  public var printName: Swift::String
+  public var alias: Foundation::Data
+  public var permanent: Swift::Bool
+  public var isPrivate: Swift::Bool
+  public var modifiable: Swift::Bool
+  public var label: Foundation::Data
+  public var applicationTag: Foundation::Data
+  public var keyCreator: Foundation::Data
+  public var keyType: Swift::UInt32
+  public var keySizeInBits: Swift::UInt32
+  public var effectiveKeySize: Swift::UInt32
+  public var startDate: Foundation::Data
+  public var endDate: Foundation::Data
+  public var sensitive: Swift::Bool
+  public var alwaysSensitive: Swift::Bool
+  public var extractable: Swift::Bool
+  public var neverExtractable: Swift::Bool
+  public var encrypt: Swift::Bool
+  public var decrypt: Swift::Bool
+  public var derive: Swift::Bool
+  public var sign: Swift::Bool
+  public var verify: Swift::Bool
+  public var signRecover: Swift::Bool
+  public var verifyRecover: Swift::Bool
+  public var wrap: Swift::Bool
+  public var unwrap: Swift::Bool
+  public init(keyClass: Swift::UInt32, printName: Swift::String, alias: Foundation::Data, permanent: Swift::Bool, isPrivate: Swift::Bool, modifiable: Swift::Bool, label: Foundation::Data, applicationTag: Foundation::Data, keyCreator: Foundation::Data, keyType: Swift::UInt32, keySizeInBits: Swift::UInt32, effectiveKeySize: Swift::UInt32, startDate: Foundation::Data, endDate: Foundation::Data, sensitive: Swift::Bool, alwaysSensitive: Swift::Bool, extractable: Swift::Bool, neverExtractable: Swift::Bool, encrypt: Swift::Bool, decrypt: Swift::Bool, derive: Swift::Bool, sign: Swift::Bool, verify: Swift::Bool, signRecover: Swift::Bool, verifyRecover: Swift::Bool, wrap: Swift::Bool, unwrap: Swift::Bool)
+  public static func forPrivateKey(label: Swift::String, publicKeyHash: Foundation::Data, keySizeInBits: Swift::UInt32) -> KeychainDB::PrivateKeyRecord
+  public func toAttributes(for relation: KeychainDB::Relation) -> [KeychainDB::Value?]
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::PrivateKeyRecord, _ b: KeychainDB::PrivateKeyRecord) -> Swift::Bool
+}
+public struct RecordType : Swift::Sendable, Swift::Hashable, Swift::Comparable {
+  public static func < (lhs: KeychainDB::RecordType, rhs: KeychainDB::RecordType) -> Swift::Bool
+  public let rawValue: Swift::UInt32
+  public init(_ rawValue: Swift::UInt32)
+  @_hasInitialValue public static let schemaInfo: KeychainDB::RecordType
+  @_hasInitialValue public static let schemaIndexes: KeychainDB::RecordType
+  @_hasInitialValue public static let schemaAttributes: KeychainDB::RecordType
+  @_hasInitialValue public static let schemaParsingModule: KeychainDB::RecordType
+  @_hasInitialValue public static let cert: KeychainDB::RecordType
+  @_hasInitialValue public static let crl: KeychainDB::RecordType
+  @_hasInitialValue public static let policy: KeychainDB::RecordType
+  @_hasInitialValue public static let generic: KeychainDB::RecordType
+  @_hasInitialValue public static let publicKey: KeychainDB::RecordType
+  @_hasInitialValue public static let privateKey: KeychainDB::RecordType
+  @_hasInitialValue public static let symmetricKey: KeychainDB::RecordType
+  @_hasInitialValue public static let genericPassword: KeychainDB::RecordType
+  @_hasInitialValue public static let internetPassword: KeychainDB::RecordType
+  @_hasInitialValue public static let appleSharePassword: KeychainDB::RecordType
+  @_hasInitialValue public static let userTrust: KeychainDB::RecordType
+  @_hasInitialValue public static let x509CRL: KeychainDB::RecordType
+  @_hasInitialValue public static let unlockReferral: KeychainDB::RecordType
+  @_hasInitialValue public static let extendedAttribute: KeychainDB::RecordType
+  @_hasInitialValue public static let x509Certificate: KeychainDB::RecordType
+  @_hasInitialValue public static let metadata: KeychainDB::RecordType
+  public var isApplicationSpecific: Swift::Bool {
+    get
+  }
+  public var name: Swift::String {
+    get
+  }
+  public var shortName: Swift::String? {
+    get
+  }
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::RecordType, _ b: KeychainDB::RecordType) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum AttributeFormat : Swift::Sendable, Swift::Hashable {
+  case string
+  case sint32
+  case uint32
+  case bigNum
+  case real
+  case timeDate
+  case blob
+  case multiUint32
+  case complex
+  case unknown(Swift::UInt32)
+  public init(rawValue: Swift::UInt32)
+  public var rawValue: Swift::UInt32 {
+    get
+  }
+  @_semantics("derived_enum_equals") @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_enum_equals(_ a: KeychainDB::AttributeFormat, _ b: KeychainDB::AttributeFormat) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct AttributeDef : Swift::Sendable, Swift::Hashable {
+  public let id: Swift::UInt32
+  public let name: Swift::String
+  public let format: KeychainDB::AttributeFormat
+  public init(id: Swift::UInt32, name: Swift::String, format: KeychainDB::AttributeFormat)
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::AttributeDef, _ b: KeychainDB::AttributeDef) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Relation : Swift::Sendable, Swift::Hashable {
+  public let recordType: KeychainDB::RecordType
+  public let name: Swift::String?
+  public var attributes: [KeychainDB::AttributeDef]
+  public init(recordType: KeychainDB::RecordType, name: Swift::String?, attributes: [KeychainDB::AttributeDef])
+  public func index(of name: Swift::String) -> Swift::Int?
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Relation, _ b: KeychainDB::Relation) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct Schema : Swift::Sendable, Swift::Equatable {
+  private var relationsByType: [KeychainDB::RecordType : KeychainDB::Relation]
+  public init(relations: [KeychainDB::RecordType : KeychainDB::Relation] = [:])
+  public static func bootstrap() -> KeychainDB::Schema
+  public static func fromTables(_ tables: [KeychainDB::Table]) throws -> KeychainDB::Schema
+  public func relation(for recordType: KeychainDB::RecordType) -> KeychainDB::Relation?
+  public var relations: [KeychainDB::Relation] {
+    get
+  }
+  public func attributeFormats(for recordType: KeychainDB::RecordType) -> [KeychainDB::AttributeFormat]
+  public func attribute(for recordType: KeychainDB::RecordType, in record: KeychainDB::Record, named name: Swift::String) -> KeychainDB::Value?
+  public func namedAttributes(for recordType: KeychainDB::RecordType, in record: KeychainDB::Record) -> [(Swift::String, KeychainDB::Value)]
+  @_implements(Swift::Equatable, ==(_:_:)) public static func __derived_struct_equals(_ a: KeychainDB::Schema, _ b: KeychainDB::Schema) -> Swift::Bool
+}
+public func fourCharCode(_ code: Swift::String) -> Swift::UInt32
+public struct SecretBytes : Swift::Sendable, Swift::Equatable, Swift::CustomDebugStringConvertible {
+  public static func == (lhs: KeychainDB::SecretBytes, rhs: KeychainDB::SecretBytes) -> Swift::Bool
+  private let storage: KeychainDB::SecretBytes.KeychainDB::Storage
+  public init(_ bytes: [Swift::UInt8])
+  public init(_ data: Foundation::Data)
+  public var bytes: [Swift::UInt8] {
+    get
+  }
+  public var data: Foundation::Data {
+    get
+  }
+  public var count: Swift::Int {
+    get
+  }
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public var debugDescription: Swift::String {
+    get
+  }
+}
+public func randomBytes(_ count: Swift::Int) -> Foundation::Data
+extension KeychainDB::AccessMode : Swift::RawRepresentable {}
+extension KeychainDB::AccessDefault : Swift::RawRepresentable {}
