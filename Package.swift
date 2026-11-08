@@ -15,6 +15,14 @@ let package = Package(
 				"ApplePasswordsHelper",
 			]
 		),
+		.library(
+			name: "KeychainDB",
+			targets: ["KeychainDB"]
+		),
+		.library(
+			name: "ApplePasswordsHelper",
+			targets: ["ApplePasswordsHelper"]
+		),
 	],
 	dependencies: [
 		.package(

@@ -31,7 +31,13 @@ Working with macOS keychains through `Security.framework` or `/usr/bin/security`
 
 ## Product and Modules
 
-This package exports one library product, **`KeychainTools`**, containing two modules:
+This package exports three library products:
+
+- **`KeychainTools`** contains both modules below.
+- **`KeychainDB`** contains only the keychain file reader and writer.
+- **`ApplePasswordsHelper`** contains only the helper client, for apps that talk to Apple Passwords without linking `KeychainDB`.
+
+The modules:
 
 - **[KeychainDB](./Sources/KeychainDB)** (migrated from `keychain-db`)
 
@@ -252,7 +258,7 @@ You can add `swift-keychain-tools` to an Xcode project as a package dependency:
 
 1. From the **File** menu, select **Swift Packages › Add Package Dependency…**
 2. Enter the package repository URL (or select the local package directory).
-3. Choose the `KeychainTools` product to link it to your target.
+3. Choose the `KeychainTools` product to link both modules to your target, or `KeychainDB` or `ApplePasswordsHelper` to link only one of them.
 
 ### Recommended
 
@@ -276,6 +282,15 @@ Do not forget about target dependencies:
 ```swift
 .product(
 	name: "KeychainTools",
+	package: "swift-keychain-tools"
+)
+```
+
+Or, to link only one module, use its product, `KeychainDB` or `ApplePasswordsHelper`:
+
+```swift
+.product(
+	name: "ApplePasswordsHelper",
 	package: "swift-keychain-tools"
 )
 ```
